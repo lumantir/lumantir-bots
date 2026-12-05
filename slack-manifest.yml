@@ -1,0 +1,42 @@
+# Slack: https://api.slack.com/apps -> Create New App -> From a manifest -> paste this file.
+# Then: Basic Information -> App-Level Tokens -> generate one with scope connections:write (SLACK_APP_TOKEN, xapp-...),
+# and Install App -> copy the Bot User OAuth Token (SLACK_BOT_TOKEN, xoxb-...).
+display_information:
+  name: Lumantir
+  description: The whole world, live, in Slack.
+  background_color: "#0f0e0d"
+features:
+  bot_user:
+    display_name: Lumantir
+    always_online: true
+  slash_commands:
+    - command: /world
+      description: The world right now, risk from 1 to 5
+      should_escape: false
+    - command: /watch
+      description: A region in one message
+      usage_hint: hormuz
+      should_escape: false
+    - command: /worry
+      description: Should you worry about a topic?
+      usage_hint: oil
+      should_escape: false
+    - command: /whatif
+      description: What if a strait, a port or a canal closes?
+      usage_hint: Hormuz closes for 14 days
+      should_escape: false
+    - command: /briefing
+      description: Today in 5 short answers
+      should_escape: false
+oauth_config:
+  scopes:
+    bot:
+      - commands
+      - chat:write
+      - chat:write.public
+settings:
+  interactivity:
+    is_enabled: false
+  org_deploy_enabled: false
+  socket_mode_enabled: true
+  token_rotation_enabled: false

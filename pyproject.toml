@@ -1,0 +1,18 @@
+[project]
+name = "lumantir-bots"
+version = "0.1.0"
+description = "Ready-made Discord, Slack and Telegram bots for Lumantir: the whole world, live, in your chat."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [{ name = "Lumantir", email = "contact@lumantir.com" }]
+
+[project.urls]
+Homepage = "https://lumantir.com"
+"Get a key" = "https://lumantir.com/en/agente/"
+Source = "https://github.com/lumantir/lumantir-bots"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-p no:cacheprovider"

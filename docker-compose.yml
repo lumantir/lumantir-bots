@@ -1,0 +1,36 @@
+# One command per platform:
+#   docker compose --profile telegram up -d
+#   docker compose --profile discord up -d
+#   docker compose --profile slack up -d
+x-bot: &bot
+  build: .
+  image: ghcr.io/lumantir/lumantir-bots:latest
+  env_file: .env
+  restart: unless-stopped
+  volumes:
+    - lumantir-data:/data
+
+services:
+  discord:
+    <<: *bot
+    profiles: ["discord"]
+    environment:
+      BOT: discord
+      STATE_PATH: /data/discord-state.json
+
+  slack:
+    <<: *bot
+    profiles: ["slack"]
+    environment:
+      BOT: slack
+      STATE_PATH: /data/slack-state.json
+
+  telegram:
+    <<: *bot
+    profiles: ["telegram"]
+    environment:
+      BOT: telegram
+      STATE_PATH: /data/telegram-state.json
+
+volumes:
+  lumantir-data:

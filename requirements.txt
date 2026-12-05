@@ -1,0 +1,4 @@
+httpx>=0.24,<1
+discord.py>=2.3,<3
+slack_bolt>=1.18,<2
+python-telegram-bot[job-queue]>=21.1,<23
