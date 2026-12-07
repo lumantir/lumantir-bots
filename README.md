@@ -4,7 +4,7 @@
 <p align="center"><b>The whole world, live, in your chat.</b><br>We compute the future.</p>
 
 <p align="center">
-<a href="https://lumantir.com/en/agente/"><b>Get your key</b></a> ·
+<a href="https://lumantir.com/en/agent/"><b>Get your key</b></a> ·
 <a href="https://lumantir.com">lumantir.com</a> ·
 <a href="#deploy-in-one-command">Deploy</a> ·
 <a href="#commands">Commands</a> ·
@@ -65,7 +65,7 @@ Some sections (sky, sea, tension) come with the Agents plan. On other plans they
 
 ## Deploy in one command
 
-1. Get your key (`lum_...`) at **[lumantir.com/en/agente](https://lumantir.com/en/agente/)**.
+1. Get your key (`lum_...`) at **[lumantir.com/en/agent](https://lumantir.com/en/agent/)**.
 2. Copy `.env.example` to `.env` and fill in the key plus the token of your platform ([below](#platform-setup)).
 3. Start it:
 
@@ -147,7 +147,7 @@ The tests run against a local fake server; no key and no chat account needed. Th
 
 ## License
 
-MIT for this code. The answers belong to Lumantir and follow the [terms of use](https://lumantir.com/en/agente/#termos): personal or internal use, no resale, no model training.
+MIT for this code. The answers belong to Lumantir and follow the [terms of use](https://lumantir.com/en/agent/#termos): personal or internal use, no resale, no model training.
 
 ---
 
