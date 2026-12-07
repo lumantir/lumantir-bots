@@ -46,11 +46,11 @@ def test_cache_saves_requests(lm, server):
     c.run("/world")
     c.run("worry", "OIL")
     c.run("worry", "oil")
-    assert server.tools().count("estado_do_mundo") == 1
-    assert server.tools().count("previsoes") == 1
+    assert server.tools().count("world_state") == 1
+    assert server.tools().count("forecasts") == 1
     clock.t = 301
     c.run("world")
-    assert server.tools().count("estado_do_mundo") == 2
+    assert server.tools().count("world_state") == 2
 
 
 def test_errors_are_friendly(lm, server):
@@ -89,5 +89,5 @@ def test_core_imports_no_chat_library():
 
 def test_unclassified_server_text_is_never_forwarded():
     from lumantir_bots.client import LumantirError, ToolUnavailable
-    for exc in (LumantirError("erro interno: tabela x"), ToolUnavailable("Unknown tool: e_se")):
+    for exc in (LumantirError("erro interno: tabela x"), ToolUnavailable("Unknown tool: what_if")):
         assert error_text(exc) == "Lumantir could not answer right now. Try again in a minute."

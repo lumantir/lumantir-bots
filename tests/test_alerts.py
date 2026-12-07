@@ -43,15 +43,16 @@ def test_level_filter_and_query(lm, server, tmp_path):
     server.events.insert(0, event("2026-12-05T08:31:00+00:00", "Orange thing", "laranja"))
     server.events.insert(0, event("2026-12-05T08:32:00+00:00", "Red thing", "vermelho"))
     assert [e.title for e in w.poll()] == ["Red thing"]
-    args = server.args("eventos")[-1]
-    assert args["nivel"] == "vermelho" and args["regiao"] == "europa" and args["horas"] == 24 and args["lingua"] == "en"
+    args = server.args("events")[-1]
+    assert args["level"] == "red" and args["region"] == "europe" and args["hours"] == 24 and args["language"] == "en"
+    assert not {"nivel", "regiao", "horas", "limite", "lingua"} & set(args)
 
 
 def test_level_filter_client_side_even_if_server_ignores_it(lm, server, tmp_path, monkeypatch):
     import fake_server
     w = make(lm, tmp_path, min_level="orange")
     w.poll()
-    monkeypatch.setattr(fake_server, "LEVELS", [])  # the server stops filtering by level
+    monkeypatch.setattr(fake_server, "LEVELS_EN", [])  # the server stops filtering by level
     server.events.insert(0, {"quando": "2026-12-05T08:40:00+00:00", "titulo": "Unrated", "nivel": None})
     server.events.insert(0, event("2026-12-05T08:41:00+00:00", "Yellow", "amarelo"))
     assert w.poll() == []
@@ -103,10 +104,11 @@ def test_parse_events_whitelists():
 
 
 def test_event_filter():
-    assert event_filter("Middle East", None) == {"regiao": "oriente_medio"}
-    assert event_filter("oriente_medio", None) == {"regiao": "oriente_medio"}
-    assert event_filter("hormuz", None) == {"regiao": "oriente_medio"}
-    assert event_filter(None, "Brazil") == {"pais": "Brazil"}
+    assert event_filter("Middle East", None) == {"region": "middle_east"}
+    assert event_filter("middle_east", None) == {"region": "middle_east"}
+    assert event_filter("oriente_medio", None) == {"region": "middle_east"}  # the old id still works
+    assert event_filter("hormuz", None) == {"region": "middle_east"}
+    assert event_filter(None, "Brazil") == {"country": "Brazil"}
     assert event_filter(None, None) == {}
 
 

@@ -8,10 +8,10 @@ def test_wire_format(lm, server):
     lm.now()
     call = server.calls[0]
     assert call["body"]["method"] == "tools/call"
-    assert call["body"]["params"]["name"] == "estado_do_mundo"
-    assert call["body"]["params"]["arguments"]["lingua"] == "en"
+    assert call["body"]["params"]["name"] == "world_state"
+    assert call["body"]["params"]["arguments"] == {"language": "en"}
     assert call["headers"]["Authorization"] == f"Bearer {KEY}"
-    assert server.tools() == ["estado_do_mundo"]  # no initialize
+    assert server.tools() == ["world_state"]  # no initialize
 
 
 def test_now(lm):
@@ -47,7 +47,7 @@ def test_plan_refusal_degrades(lm):
     assert locked == {"tension", "sky", "sea"}
     assert any(s.key == "events" for s in r.sections)
     with pytest.raises(PlanError):
-        lm.call("tensao", regiao="golfo_persico")
+        lm.call("tension", region="golfo_persico")
 
 
 def test_rate_limits(server, lm):

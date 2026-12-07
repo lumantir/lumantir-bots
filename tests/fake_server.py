@@ -9,8 +9,9 @@ from pathlib import Path
 
 FIX = json.loads((Path(__file__).parent / "fixtures.json").read_text(encoding="utf-8"))
 KEY = "lum_test_key"
-PAID = {"ceu", "navios", "tensao"}
-LEVELS = ["verde", "amarelo", "laranja", "vermelho"]
+PAID = {"air_traffic", "vessels", "tension"}
+LEVELS = ["verde", "amarelo", "laranja", "vermelho"]  # as the answers carry them
+LEVELS_EN = ["green", "yellow", "orange", "red"]  # as the client sends them
 
 
 class FakeServer:
@@ -18,7 +19,7 @@ class FakeServer:
 
     def __init__(self, plan: str = "entry", sse: bool = False):
         self.plan, self.sse, self.calls, self.fail = plan, sse, [], None
-        self.events = copy.deepcopy(FIX["eventos"]["eventos"])
+        self.events = copy.deepcopy(FIX["events"]["eventos"])
         outer = self
 
         class H(BaseHTTPRequestHandler):
@@ -59,24 +60,26 @@ class FakeServer:
             return {"content": [{"type": "text", "text": t}], "isError": True}
         if self.fail == "day":
             return err("This key has used today's requests (50). The limit resets at midnight UTC.")
-        if name == "e_se":
-            return err("Unknown tool: e_se")
+        if name == "what_if":
+            return err("Unknown tool: what_if")
         if name in PAID and self.plan == "entry":
-            return err(f"The `{name}` tool requires a paid plan (Agents or MCP Business). See plans at https://lumantir.com/en/agente/")
+            return err(f"The `{name}` tool requires a paid plan (Agents or MCP Business). See plans at https://lumantir.com/en/agent/")
         key = name
-        if name == "guerras" and args.get("pais"):
-            key = "guerras_pais" if args["pais"].lower() in ("taiwan", "twn") else "guerras_sem"
-        if name == "mercados" and args.get("busca") and args["busca"].lower() not in ("gold", "oil"):
-            key = "mercados_vazio"
-        if name == "previsoes" and args.get("busca") and args["busca"].lower() not in ("oil", "strait", "shipping"):
-            key = "previsoes_vazio"
+        if name == "wars" and args.get("country"):
+            key = "wars_country" if args["country"].lower() in ("taiwan", "twn") else "wars_none"
+        if name == "markets" and args.get("query") and args["query"].lower() not in ("gold", "oil"):
+            key = "markets_empty"
+        if name == "forecasts" and args.get("query") and args["query"].lower() not in ("oil", "strait", "shipping"):
+            key = "forecasts_empty"
+        if key not in FIX:  # old or misspelled names fail loudly
+            return err(f"Unknown tool: {name}")
         data = copy.deepcopy(FIX[key])
-        if name == "eventos":
+        if name == "events":
             items = list(self.events)
-            if args.get("nivel") in LEVELS:
-                floor = LEVELS.index(args["nivel"])
+            if args.get("level") in LEVELS_EN:
+                floor = LEVELS_EN.index(args["level"])
                 items = [e for e in items if e.get("nivel") in LEVELS and LEVELS.index(e["nivel"]) >= floor]
-            items = items[: int(args.get("limite") or 10)]
+            items = items[: int(args.get("limit") or 10)]
             data.update(eventos=items, total=len(items))
         data["licenca"] = {"ref": "test"}
         return {"content": [{"type": "text", "text": json.dumps(data)}], "isError": False}

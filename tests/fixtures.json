@@ -1,5 +1,5 @@
 {
- "estado_do_mundo": {
+ "world_state": {
   "resposta": "Risk 3 of 5: elevated. Shipping slows near two straits. Slightly more war in 3 months (58%).",
   "porque": [
    "Food prices: level 7 of 10",
@@ -59,7 +59,7 @@
    "SHOULD NEVER BE SHOWN"
   ]
  },
- "guerras": {
+ "wars": {
   "resposta": "Slightly more war in 3 months (58%). More: Alpha, Beta. Less: Gamma.",
   "pontos_quentes": [
    {
@@ -85,7 +85,7 @@
    "SHOULD NEVER BE SHOWN"
   ]
  },
- "guerras_pais": {
+ "wars_country": {
   "resposta": "Taiwan: flat in 3 months (70%). 0 deaths last month, 3 events in 24 hours.",
   "pais": {
    "iso3": "TWN",
@@ -100,10 +100,10 @@
    ]
   }
  },
- "guerras_sem": {
+ "wars_none": {
   "resposta": "No conflict profile for this place."
  },
- "mercados": {
+ "markets": {
   "resposta": "Gold: up in 1 month (62%). Oil: down (57%). Not investment advice.",
   "itens": [
    {
@@ -126,11 +126,11 @@
    }
   ]
  },
- "mercados_vazio": {
+ "markets_empty": {
   "resposta": "No market matches.",
   "itens": []
  },
- "previsoes": {
+ "forecasts": {
   "resposta": "2 open forecasts. Will oil close the month above 80? 59% chance of no, due Dec 31, 2026.",
   "previsoes": [
    {
@@ -147,14 +147,14 @@
    }
   ]
  },
- "previsoes_vazio": {
+ "forecasts_empty": {
   "resposta": "No open forecast matches.",
   "previsoes": []
  },
- "placar": {
+ "track_record": {
   "resposta": "12 forecasts scored so far: the Oracle 0.180, the market 0.210 (lower is better)."
  },
- "eventos": {
+ "events": {
   "resposta": "3 events in the last 24 hours. The latest: Port closed by storm (2026-12-05T07:40:00+00:00).",
   "agora": "2026-12-05T09:00:00+00:00",
   "total": 3,
@@ -194,19 +194,19 @@
    "SHOULD NEVER BE SHOWN"
   ]
  },
- "ceu": {
+ "air_traffic": {
   "resposta": "Over the area: 42 aircraft, 2 military, none in emergency.",
   "area": {
    "nome": "Hormuz"
   }
  },
- "navios": {
+ "vessels": {
   "resposta": "Hormuz: 118 ships, 31 stopped, 22 tankers.",
   "area": {
    "nome": "Hormuz"
   }
  },
- "tensao": {
+ "tension": {
   "resposta": "Persian Gulf: tension (64 of 100): GPS jammed and ships dark.",
   "regiao": {
    "id": "golfo_persico",
