@@ -48,7 +48,9 @@ LEVEL_NAMES = {"verde": "green", "amarelo": "yellow", "laranja": "orange", "verm
 LEVEL_COLORS = {"verde": GREEN, "amarelo": 0xF0A019, "laranja": 0xF0761A, "vermelho": RED}
 LEVEL_DOTS = {"verde": "🟢", "amarelo": "🟡", "laranja": "🟠", "vermelho": "🔴"}
 
-EVENT_REGIONS = ("americas", "europa", "africa", "oriente_medio", "asia", "oceania", "oceano")
+EVENT_REGIONS = ("americas", "europe", "africa", "middle_east", "asia", "oceania", "ocean")
+# The Portuguese region ids the events tool used before (an old ALERT_REGION=oriente_medio keeps working).
+OLD_EVENT_REGIONS = {"europa": "europe", "oriente_medio": "middle_east", "oceano": "ocean"}
 
 # Platform limits.
 DISCORD_TITLE, DISCORD_DESC, DISCORD_FIELD_NAME, DISCORD_FIELD_VALUE, DISCORD_FIELDS, DISCORD_TOTAL = 256, 4096, 256, 1024, 25, 6000
@@ -500,14 +502,15 @@ def event_filter(region: str | None, country: str | None) -> dict:
     """ALERT_REGION / ALERT_COUNTRY -> arguments for the events tool."""
     if region:
         r = region.strip().lower().replace(" ", "_")
+        r = OLD_EVENT_REGIONS.get(r, r)
         if r in EVENT_REGIONS:
-            return {"regiao": r}
+            return {"region": r}
         ev = resolve_region(region).get("events")
         if ev:
-            return {"regiao": ev}
-        return {"pais": region.strip()}
+            return {"region": ev}
+        return {"country": region.strip()}
     if country:
-        return {"pais": country.strip()}
+        return {"country": country.strip()}
     return {}
 
 
@@ -540,7 +543,7 @@ class AlertWatcher:
         return self.every_minutes * 60
 
     def query(self) -> dict:
-        return {"horas": self.hours, "limite": self.limit, "nivel": self.min_level, **self.filter}
+        return {"hours": self.hours, "limit": self.limit, "level": LEVEL_NAMES[self.min_level], **self.filter}
 
     # -------------------------------------------------------------- state
     def _load(self) -> dict:
@@ -565,7 +568,7 @@ class AlertWatcher:
     def poll(self) -> list[Event]:
         """One request. Returns the new events, oldest first. Failures are logged and return []."""
         try:
-            data = self.client.call("eventos", **self.query())
+            data = self.client.call("events", **self.query())
         except LumantirError as e:
             log.warning("alerts: %s", e)
             return []

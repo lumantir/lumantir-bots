@@ -15,7 +15,7 @@ from . import __version__
 
 SKIP_SECONDS = 6 * 3600
 DEFAULT_URL = "https://lumantir.com/mcp"
-KEY_URL = "https://lumantir.com/en/agente/"
+KEY_URL = "https://lumantir.com/en/agent/"
 PROTOCOL_VERSION = "2025-06-18"
 
 
@@ -158,30 +158,30 @@ class World:
 # ---------------------------------------------------------------------------------------------------------------- regions
 # Friendly names accepted by `watch`. Each maps to the names the tools understand.
 REGIONS: dict[str, dict[str, str]] = {
-    "hormuz": {"area": "ormuz", "tension": "golfo_persico", "events": "oriente_medio"},
-    "strait of hormuz": {"area": "ormuz", "tension": "golfo_persico", "events": "oriente_medio"},
-    "persian gulf": {"area": "golfo_persico", "tension": "golfo_persico", "events": "oriente_medio"},
-    "gulf": {"area": "golfo_persico", "tension": "golfo_persico", "events": "oriente_medio"},
-    "red sea": {"area": "mar_vermelho", "events": "oriente_medio"},
-    "bab el mandeb": {"area": "bab_el_mandeb", "events": "oriente_medio"},
-    "bab-el-mandeb": {"area": "bab_el_mandeb", "events": "oriente_medio"},
-    "suez": {"area": "suez", "events": "oriente_medio"},
-    "black sea": {"area": "mar_negro", "tension": "mar_negro", "events": "europa"},
-    "bosphorus": {"area": "bosforo", "tension": "mar_negro", "events": "europa"},
-    "baltic": {"area": "baltico_leste", "tension": "baltico", "events": "europa"},
-    "baltic sea": {"area": "baltico_leste", "tension": "baltico", "events": "europa"},
+    "hormuz": {"area": "ormuz", "tension": "golfo_persico", "events": "middle_east"},
+    "strait of hormuz": {"area": "ormuz", "tension": "golfo_persico", "events": "middle_east"},
+    "persian gulf": {"area": "golfo_persico", "tension": "golfo_persico", "events": "middle_east"},
+    "gulf": {"area": "golfo_persico", "tension": "golfo_persico", "events": "middle_east"},
+    "red sea": {"area": "mar_vermelho", "events": "middle_east"},
+    "bab el mandeb": {"area": "bab_el_mandeb", "events": "middle_east"},
+    "bab-el-mandeb": {"area": "bab_el_mandeb", "events": "middle_east"},
+    "suez": {"area": "suez", "events": "middle_east"},
+    "black sea": {"area": "mar_negro", "tension": "mar_negro", "events": "europe"},
+    "bosphorus": {"area": "bosforo", "tension": "mar_negro", "events": "europe"},
+    "baltic": {"area": "baltico_leste", "tension": "baltico", "events": "europe"},
+    "baltic sea": {"area": "baltico_leste", "tension": "baltico", "events": "europe"},
     "taiwan": {"area": "Taiwan", "tension": "taiwan", "country": "Taiwan", "events": "asia"},
     "taiwan strait": {"area": "Taiwan", "tension": "taiwan", "country": "Taiwan", "events": "asia"},
     "malacca": {"area": "malaca", "events": "asia"},
     "panama": {"area": "panama", "country": "Panama", "events": "americas"},
     "panama canal": {"area": "panama", "events": "americas"},
-    "middle east": {"events": "oriente_medio"},
-    "europe": {"events": "europa"},
+    "middle east": {"events": "middle_east"},
+    "europe": {"events": "europe"},
     "africa": {"events": "africa"},
     "asia": {"events": "asia"},
     "oceania": {"events": "oceania"},
     "americas": {"events": "americas"},
-    "ocean": {"events": "oceano"},
+    "ocean": {"events": "ocean"},
 }
 
 
@@ -231,7 +231,7 @@ class Lumantir:
         if not self.api_key:
             raise AuthError(MSG_NO_KEY)
         args = {k: v for k, v in arguments.items() if v is not None}
-        args.setdefault("lingua", self.language)
+        args.setdefault("language", self.language)
         body = {"jsonrpc": "2.0", "id": next(self._ids), "method": "tools/call", "params": {"name": tool, "arguments": args}}
         headers = {"Authorization": f"Bearer {self.api_key}", "Content-Type": "application/json",
                    "Accept": "application/json, text/event-stream", "MCP-Protocol-Version": PROTOCOL_VERSION,
@@ -294,7 +294,7 @@ class Lumantir:
     # ------------------------------------------------------------------ the five commands
     def now(self) -> World:
         """The state of the world right now: risk from 1 to 5, the day's brief and what to watch."""
-        d = self.call("estado_do_mundo")
+        d = self.call("world_state")
         risk = d.get("risco") or {}
         brief = d.get("resumo_do_dia") or {}
         war = d.get("guerra_no_mundo_3_meses") or {}
@@ -314,28 +314,28 @@ class Lumantir:
         r = resolve_region(region)
         sections: list[Section] = []
         if r.get("tension"):
-            d, locked = self._try("tensao", regiao=r["tension"])
+            d, locked = self._try("tension", region=r["tension"])
             if locked:
                 sections.append(Section("tension", "Tension", MSG_PLAN, locked=True))
             elif d and d.get("regiao"):
                 x = d["regiao"]
                 sections.append(Section("tension", "Tension", d.get("resposta", ""), _points([d.get("como_ler")], 1) if x.get("nivel") != "calmo" else []))
         if r.get("country"):
-            d = self._soft("guerras", pais=r["country"])
+            d = self._soft("wars", country=r["country"])
             if d.get("pais"):
                 ev = (d.get("eventos_24h") or {}).get("principais") or []
                 sections.append(Section("conflict", "Conflict", d.get("resposta", ""),
                                         _points([f"{e.get('lugar')} · {e.get('quando')}" for e in ev if e.get("lugar")], 3)))
         if r.get("area"):
-            for tool, key, title in (("ceu", "sky", "Sky"), ("navios", "sea", "Sea")):
-                d, locked = self._try(tool, area=r["area"], limite=5)
+            for tool, key, title in (("air_traffic", "sky", "Sky"), ("vessels", "sea", "Sea")):
+                d, locked = self._try(tool, area=r["area"], limit=5)
                 if locked:
                     sections.append(Section(key, title, MSG_PLAN, locked=True))
                 elif d and d.get("area"):
                     sections.append(Section(key, title, d.get("resposta", "")))
-        ev_args = {"regiao": r["events"]} if r.get("events") else {"pais": r.get("country")}
-        if ev_args.get("regiao") or ev_args.get("pais"):
-            d = self._soft("eventos", horas=24, limite=5, **ev_args)
+        ev_args = {"region": r["events"]} if r.get("events") else {"country": r.get("country")}
+        if ev_args.get("region") or ev_args.get("country"):
+            d = self._soft("events", hours=24, limit=5, **ev_args)
             if d.get("resposta"):
                 sections.append(Section("events", "Last 24 hours", d.get("resposta", ""),
                                     _points([f"{e.get('titulo')} · {e.get('quando')}" for e in d.get("eventos") or [] if e.get("titulo")], 5)))
@@ -346,15 +346,15 @@ class Lumantir:
     def worry(self, topic: str) -> Report:
         """Should I worry about this? The Oracle's dated forecasts, market arrows and conflict outlook on a topic."""
         sections: list[Section] = []
-        d = self._soft("previsoes", busca=topic, limite=5)
+        d = self._soft("forecasts", query=topic, limit=5)
         fc = d.get("previsoes") or []
         if fc:
             sections.append(Section("forecasts", "The Oracle's forecasts", d.get("resposta", ""),
                                     [_forecast_line(p) for p in fc[:4]]))
-        m = self._soft("mercados", busca=topic, limite=3)
+        m = self._soft("markets", query=topic, limit=3)
         if m.get("itens"):
             sections.append(Section("markets", "Markets", m.get("resposta", ""), [_market_line(i) for i in m["itens"][:3]]))
-        g = self._soft("guerras", pais=topic)
+        g = self._soft("wars", country=topic)
         if g.get("pais"):
             sections.append(Section("conflict", "Conflict", g.get("resposta", "")))
         if sections:
@@ -367,17 +367,17 @@ class Lumantir:
         """What if…? Simulates a shock (a strait, port or canal closing) and who feels it, when the plan includes it.
         Otherwise, the Oracle's forecasts closest to the shock."""
         try:
-            if self._skipped("e_se"):
-                raise ToolUnavailable("e_se")
-            d = self.call("e_se", choque=shock, dias=days)
+            if self._skipped("what_if"):
+                raise ToolUnavailable("what_if")
+            d = self.call("what_if", shock=shock, days=days)
             pts = _points(d.get("porque"), 6)
             return Report("whatif", shock, d.get("resposta", ""), [Section("simulation", "Simulation", d.get("resposta", ""), pts)],
                           d.get("atualizado_em"))
         except (ToolUnavailable, PlanError):
-            self._skip.setdefault("e_se", time.monotonic())
+            self._skip.setdefault("what_if", time.monotonic())
         sections: list[Section] = []
         for word in _keywords(shock)[:2]:
-            d = self._soft("previsoes", busca=word, limite=4)
+            d = self._soft("forecasts", query=word, limit=4)
             if d.get("previsoes"):
                 sections.append(Section("forecasts", f"Forecasts about “{word}”", d.get("resposta", ""),
                                         [_forecast_line(p) for p in d["previsoes"][:4]]))
@@ -388,10 +388,10 @@ class Lumantir:
 
     def briefing(self) -> Report:
         """Today's briefing in 5 short answers: risk, hottest conflicts, markets, what to watch, the track record."""
-        w = self.call("estado_do_mundo")
-        g = self._soft("guerras")
-        m = self._soft("mercados", grupo="principais", limite=3)
-        p = self._soft("placar")
+        w = self.call("world_state")
+        g = self._soft("wars")
+        m = self._soft("markets", group="main", limit=3)
+        p = self._soft("track_record")
         brief = w.get("resumo_do_dia") or {}
         risk = w.get("risco") or {}
         hot = [q for q in g.get("pontos_quentes") or []][:3]
