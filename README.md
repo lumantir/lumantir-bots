@@ -1,4 +1,4 @@
-<p align="center"><img src="https://raw.githubusercontent.com/lumantir/claude-plugin/main/lumantir/.claude-plugin/icon.png" width="96" alt="Lumantir"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/lumantir/.github/main/assets/olho.gif" width="96" alt="Lumantir"></p>
 
 <h1 align="center">L U M A N T I R</h1>
 <p align="center"><b>The whole world, live, in your chat.</b><br>We compute the future.</p>
